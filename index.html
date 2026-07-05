@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA DE ACCESO RESTRINGIDO</title>
+    <style>
+        /* Estilos Base - Temática Hacker */
+        body {
+            background-color: #050505;
+            color: #00ff33;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* Fondo con efecto de líneas de monitor antiguo */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .terminal-container {
+            border: 2px solid #00ff33;
+            background-color: rgba(10, 10, 10, 0.9);
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 51, 0.3);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            z-index: 3;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #00ff33;
+        }
+
+        .input-group {
+            margin: 25px 0;
+        }
+
+        input[type="text"], textarea {
+            background-color: #000;
+            border: 1px solid #00ff33;
+            color: #00ff33;
+            padding: 12px;
+            font-size: 1.1rem;
+            font-family: 'Courier New', Courier, monospace;
+            text-align: center;
+            width: 85%;
+            outline: none;
+            box-shadow: inset 0 0 5px rgba(0, 255, 51, 0.5);
+        }
+
+        textarea {
+            resize: none;
+            height: 80px;
+            text-align: left;
+            font-size: 0.9rem;
+            word-break: break-all;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            box-shadow: 0 0 15px rgba(0, 255, 51, 0.8);
+        }
+
+        button {
+            background-color: #00ff33;
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #000;
+            color: #00ff33;
+            border: 1px solid #00ff33;
+            box-shadow: 0 0 15px #00ff33;
+        }
+
+        .btn-danger {
+            background-color: #000;
+            color: #ff0000;
+            border: 1px solid #ff0000;
+            padding: 8px 20px;
+            font-size: 0.8rem;
+        }
+        .btn-danger:hover {
+            background-color: #ff0000;
+            color: #000;
+            box-shadow: 0 0 15px #ff0000;
+        }
+
+        #output {
+            margin-top: 20px;
+            min-height: 25px;
+            font-weight: bold;
+        }
+
+        /* Vistas de los Jugadores */
+        .player-space {
+            display: none;
+            border: 2px solid #00ff33;
+            background-color: rgba(5, 5, 5, 0.95);
+            padding: 25px;
+            width: 90%;
+            max-width: 750px;
+            box-shadow: 0 0 30px rgba(0, 255, 51, 0.4);
+            z-index: 4;
+            box-sizing: border-box;
+            margin: 20px auto; 
+        }
+
+        .player-space h2 {
+            border-bottom: 1px dashed #00ff33;
+            padding-bottom: 10px;
+            margin-top: 0;
+            text-shadow: 0 0 8px #00ff33;
+            font-size: 1.3rem;
+        }
+
+        .data-box {
+            background-color: rgba(0, 30, 0, 0.4);
+            border: 1px solid rgba(0, 255, 51, 0.5);
+            padding: 15px;
+            text-align: left;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            line-height: 1.4rem;
+        }
+
+        .code-display {
+            background-color: #000;
+            border: 1px solid #00ff33;
+            padding: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            word-break: break-all;
+            color: #ffff00;
+            text-shadow: 0 0 5px #ffff00;
+            margin-top: 5px;
+        }
+
+        .decrypt-zone {
+            margin-top: 25px;
+            border-top: 2px double #00ff33;
+            padding-top: 15px;
+            text-align: center;
+        }
+
+        .decrypt-output {
+            margin-top: 10px;
+            min-height: 20px;
+            font-weight: bold;
+        }
+
+        .blink {
+            animation: blinker 1s linear infinite;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="terminal-container" id="login-screen">
+        <h1>[ ACCESO AL SISTEMA CENTRAL ]</h1>
+        <p class="blink">SISTEMA: EN ESPERA DE CREDENCIALES...</p>
+        
+        <div class="input-group">
+            <input type="text" id="password-input" placeholder="INGRESE KEYCODE" autocomplete="off">
+        </div>
+        
+        <button onclick="verificarAcceso()">Inyectar Código</button>
+        <div id="output"></div>
+    </div>
+
+
+    <div class="player-space" id="space-juanma-clara">
+        <h2>TERMINAL: JUANMA Y CLARA // SEC-01</h2>
+        <div class="data-box">
+            <p><strong>[ESTADO]:</strong> FRAGMENTO DE SEGURIDAD DETECTADO.</p>
+            <p><strong>[ORIGEN IP]:</strong> 10.0.4.1</p>
+            <p><strong>[INFO]:</strong> Servidor comprometido. Necesitas sincronizar tu fragmento con el de los otros nodos locales. El orden definitivo depende de la jerarquía numérica de las IPs de origen. <strong>ATENCIÓN: Para obtener los fragmentos de tus rivales deberás infiltrarte y robar sus contraseñas (Keycodes) localizando sus llaves de acceso físicas ocultas en el entorno.</strong></p>
+            <p><strong>TU FRAGMENTO DE DATOS (30 CARACTERES):</strong></p>
+            <div class="code-display">J1u&M@_C1#rA$89!xK9_qWz%pLm*vT</div>
+        </div>
+        
+        <div class="decrypt-zone">
+            <h3>[ CONSOLA DE DESENCRIPCIÓ_N GLOBAL ]</h3>
+            <p>Introduce los 180 caracteres en el orden correcto de los nodos IP:</p>
+            <textarea class="master-decrypt-input" placeholder="Pegar cadena de 180 caracteres aquí..."></textarea>
+            <br><br>
+            <button onclick="intentarDescifrar(this)">Ejecutar Algoritmo</button>
+            <div class="decrypt-output"></div>
+        </div>
+        <br><hr><button class="btn-danger" onclick="logout()">Desconectarse</button>
+    </div>
+
+    <div class="player-space" id="space-herre-julio">
+        <h2>TERMINAL: HERRE Y JULIO // SEC-02</h2>
+        <div class="data-box">
+            <p><strong>[ESTADO]:</strong> FRAGMENTO DE SEGURIDAD DETECTADO.</p>
+            <p><strong>[ORIGEN IP]:</strong> 10.0.4.2</p>
+            <p><strong>[INFO]:</strong> Servidor comprometido. Necesitas sincronizar tu fragmento con el de los otros nodos locales. El orden definitivo depende de la jerarquía numérica de las IPs de origen. <strong>ATENCIÓN: Para obtener los fragmentos de tus rivales deberás infiltrarte y robar sus contraseñas (Keycodes) localizando sus llaves de acceso físicas ocultas en el entorno.</strong></p>
+            <p><strong>TU FRAGMENTO DE DATOS (30 CARACTERES):</strong></p>
+            <div class="code-display">H3rR_&_JuL10_#77@zXy$qP_vB%mK!</div>
+        </div>
+        
+        <div class="decrypt-zone">
+            <h3>[ CONSOLA DE DESENCRIPCIÓ_N GLOBAL ]</h3>
+            <textarea class="master-decrypt-input" placeholder="Pegar cadena de 180 caracteres aquí..."></textarea>
+            <br><br>
+            <button onclick="intentarDescifrar(this)">Ejecutar Algoritmo</button>
+            <div class="decrypt-output"></div>
+        </div>
+        <br><hr><button class="btn-danger" onclick="logout()">Desconectarse</button>
+    </div>
+
+    <div class="player-space" id="space-nere-pau">
+        <h2>TERMINAL: NERE Y PAU // SEC-03</h2>
+        <div class="data-box">
+            <p><strong>[ESTADO]:</strong> FRAGMENTO DE SEGURIDAD DETECTADO.</p>
+            <p><strong>[ORIGEN IP]:</strong> 10.0.4.3</p>
+            <p><strong>[INFO]:</strong> Servidor comprometido. Necesitas sincronizar tu fragmento con el de los otros nodos locales. El orden definitivo depende de la jerarquía numérica de las IPs de origen. <strong>ATENCIÓN: Para obtener los fragmentos de tus rivales deberás infiltrarte y robar sus contraseñas (Keycodes) localizando sus llaves de acceso físicas ocultas en el entorno.</strong></p>
+            <p><strong>TU FRAGMENTO DE DATOS (30 CARACTERES):</strong></p>
+            <div class="code-display">N3rE+P@u_99*sD#fG$hJ_kL%zX_cV!</div>
+        </div>
+        
+        <div class="decrypt-zone">
+            <h3>[ CONSOLA DE DESENCRIPCIÓ_N GLOBAL ]</h3>
+            <textarea class="master-decrypt-input" placeholder="Pegar cadena de 180 caracteres aquí..."></textarea>
+            <br><br>
+            <button onclick="intentarDescifrar(this)">Ejecutar Algoritmo</button>
+            <div class="decrypt-output"></div>
+        </div>
+        <br><hr><button class="btn-danger" onclick="logout()">Desconectarse</button>
+    </div>
+
+    <div class="player-space" id="space-clau-maxi">
+        <h2>TERMINAL: CLAU Y MAXI // SEC-04</h2>
+        <div class="data-box">
+            <p><strong>[ESTADO]:</strong> FRAGMENTO DE SEGURIDAD DETECTADO.</p>
+            <p><strong>[ORIGEN IP]:</strong> 10.0.4.4</p>
+            <p><strong>[INFO]:</strong> Servidor comprometido. Necesitas sincronizar tu fragmento con el de los otros nodos locales. El orden definitivo depende de la jerarquía numérica de las IPs de origen. <strong>ATENCIÓN: Para obtener los fragmentos de tus rivales deberás infiltrarte y robar sus contraseñas (Keycodes) localizando sus llaves de acceso físicas ocultas en el entorno.</strong></p>
+            <p><strong>TU FRAGMENTO DE DATOS (30 CARACTERES):</strong></p>
+            <div class="code-display">C1@u&M#xI_55$rT%yU_pI*oP_lK_qW!</div>
+        </div>
+        
+        <div class="decrypt-zone">
+            <h3>[ CONSOLA DE DESENCRIPCIÓ_N GLOBAL ]</h3>
+            <textarea class="master-decrypt-input" placeholder="Pegar cadena de 180 caracteres aquí..."></textarea>
+            <br><br>
+            <button onclick="intentarDescifrar(this)">Ejecutar Algoritmo</button>
+            <div class="decrypt-output"></div>
+        </div>
+        <br><hr><button class="btn-danger" onclick="logout()">Desconectarse</button>
+    </div>
+
+    <div class="player-space" id="space-pablo-marta">
+        <h2>TERMINAL: PABLO Y MARTA // SEC-05</h2>
+        <div class="data-box">
+            <p><strong>[ESTADO]:</strong> FRAGMENTO DE SEGURIDAD DETECTADO.</p>
+            <p><strong>[ORIGEN IP]:</strong> 10.0.4.5</p>
+            <p><strong>[INFO]:</strong> Servidor comprometido. Necesitas sincronizar tu fragmento con el de los otros nodos locales. El orden definitivo depende de la jerarquía numérica de las IPs de origen. <strong>ATENCIÓN: Para obtener los fragmentos de tus rivales deberás infiltrarte y robar sus contraseñas (Keycodes) localizando sus llaves de acceso físicas ocultas en el entorno.</strong></p>
+            <p><strong>TU FRAGMENTO DE DATOS (30 CARACTERES):</strong></p>
+            <div class="code-display">P@b10+M#rtA_22$vB%nM_cX_zZ_kL!q</div>
+        </div>
+        
+        <div class="decrypt-zone">
+            <h3>[ CONSOLA DE DESENCRIPCIÓ_N GLOBAL ]</h3>
+            <textarea class="master-decrypt-input" placeholder="Pegar cadena de 180 caracteres aquí..."></textarea>
+            <br><br>
+            <button onclick="intentarDescifrar(this)">Ejecutar Algoritmo</button>
+            <div class="decrypt-output"></div>
+        </div>
+        <br><hr><button class="btn-danger" onclick="logout()">Desconectarse</button>
+    </div>
+
+    <div class="player-space" id="space-almu-cris">
+        <h2>TERMINAL: ALMU Y CRIS // SEC-06</h2>
+        <div class="data-box">
+            <p><strong>[ESTADO]:</strong> FRAGMENTO DE SEGURIDAD DETECTADO.</p>
+            <p><strong>[ORIGEN IP]:</strong> 10.0.4.6</p>
+            <p><strong>[INFO]:</strong> Servidor comprometido. Necesitas sincronizar tu fragmento con el de los otros nodos locales. El orden definitivo depende de la jerarquía numérica de las IPs de origen. <strong>ATENCIÓN: Para obtener los fragmentos de tus rivales deberás infiltrarte y robar sus contraseñas (Keycodes) localizando sus llaves de acceso físicas ocultas en el entorno.</strong></p>
+            <p><strong>TU FRAGMENTO DE DATOS (30 CARACTERES):</strong></p>
+            <div class="code-display">A1mU&C#rI$_11%wE*rT_yU_iO_pI!zX</div>
+        </div>
+        
+        <div class="decrypt-zone">
+            <h3>[ CONSOLA DE DESENCRIPCIÓ_N GLOBAL ]</h3>
+            <textarea class="master-decrypt-input" placeholder="Pegar cadena de 180 caracteres aquí..."></textarea>
+            <br><br>
+            <button onclick="intentarDescifrar(this)">Ejecutar Algoritmo</button>
+            <div class="decrypt-output"></div>
+        </div>
+        <br><hr><button class="btn-danger" onclick="logout()">Desconectarse</button>
+    </div>
+
+
+    <script>
+        // Logins individuales
+        const contraseñas = {
+            "HACK71X": "space-juanma-clara",
+            "N30N99P": "space-herre-julio",
+            "K1LL3R8": "space-nere-pau",
+            "V1P3R42": "space-clau-maxi",
+            "OR1G1N0": "space-pablo-marta",
+            "Z3R000X": "space-almu-cris"
+        };
+
+        // LA CLAVE INTEGRAL DE 180 CARACTERES (Suma ordenada del 1 al 6)
+        const CLAVE_MAESTRA = "J1u&M@_C1#rA$89!xK9_qWz%pLm*vTH3rR_&_JuL10_#77@zXy$qP_vB%mK!N3rE+P@u_99*sD#fG$hJ_kL%zX_cV!C1@u&M#xI_55$rT%yU_pI*oP_lK_qW!P@b10+M#rtA_22$vB%nM_cX_zZ_kL!qA1mU&C#rI$_11%wE*rT_yU_iO_pI!zX";
+        
+        // NUEVO ENLACE CONFIGURADO
+        const LINK_YT = "https://youtube.com/shorts/g8DLDTGtiUo?feature=share";
+
+        function verificarAcceso() {
+            const input = document.getElementById("password-input").value.trim();
+            const output = document.getElementById("output");
+            const loginScreen = document.getElementById("login-screen");
+
+            if (contraseñas.hasOwnProperty(input)) {
+                output.style.color = "#00ff33";
+                output.innerHTML = "ACCESO CONCEDIDO. INICIANDO TERMINAL...";
+                setTimeout(() => {
+                    loginScreen.style.display = "none";
+                    document.getElementById(contraseñas[input]).style.display = "block";
+                    window.scrollTo(0, 0);
+                }, 1000);
+            } else {
+                output.style.color = "#ff0000";
+                output.innerHTML = "ERROR: CLAVE INCORRECTA. ACCESO DENEGADO.";
+                document.getElementById("password-input").style.borderColor = "#ff0000";
+                setTimeout(() => { document.getElementById("password-input").style.borderColor = "#00ff33"; }, 1000);
+            }
+        }
+
+        // Lógica de desencriptación de los 180 caracteres
+        function intentarDescifrar(botonPresionado) {
+            const contenedorPadre = botonPresionado.parentElement;
+            const inputTexto = contenedorPadre.querySelector(".master-decrypt-input").value.replace(/\s+/g, ''); 
+            const outputMensaje = contenedorPadre.querySelector(".decrypt-output");
+
+            if (inputTexto === CLAVE_MAESTRA) {
+                outputMensaje.style.color = "#00ff33";
+                outputMensaje.innerHTML = "SISTEMA COMPLETO DESENCRIPTADO. REDIRECCIONANDO AL ARCHIVO MAESTRO...";
+                
+                setTimeout(() => {
+                    window.open(LINK_YT, '_blank');
+                }, 2000);
+            } else {
+                outputMensaje.style.color = "#ff0000";
+                outputMensaje.innerHTML = "ERROR CRÍTICO: Integridad de código fallida. Secuencia incorrecta o incompleta (" + inputTexto.length + "/180 caracteres detectados).";
+            }
+        }
+
+        function logout() {
+            const spaces = document.getElementsByClassName("player-space");
+            for (let i = 0; i < spaces.length; i++) {
+                spaces[i].style.display = "none";
+                spaces[i].querySelector(".master-decrypt-input").value = "";
+                spaces[i].querySelector(".decrypt-output").innerHTML = "";
+            }
+            document.getElementById("password-input").value = "";
+            document.getElementById("output").innerHTML = "";
+            document.getElementById("login-screen").style.display = "block";
+            window.scrollTo(0, 0);
+        }
+
+        document.getElementById("password-input").addEventListener("keyup", function(event) {
+            if (event.key === "Enter") verificarAcceso();
+        });
+    </script>
+</body>
+</html>
